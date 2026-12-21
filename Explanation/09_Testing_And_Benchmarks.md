@@ -70,8 +70,7 @@ The tag-file fix doesn't touch the manifest, so the hashes may match across jobs
 
 ### S3 baseline: the stock engine on the corpus
 
-Batch `2026-11-21_041526_baseline`: N = 1,000, seed 1. Command: `python -I Tools
-un_scan.py --configs S,F0 --all-assets --label baseline` (pinned to `0xFFFF`; one priming run, then 4 interleaved runs of each).
+Batch `2026-11-21_041526_baseline`: N = 1,000, seed 1. Command: `python -I Tools\run_scan.py --configs S,F0 --all-assets --label baseline` (pinned to `0xFFFF`; one priming run, then 4 interleaved runs of each).
 
 | Config | Runs | Process wall (s) | Commandlet (s) | Validation phase (s) | Checked | Valid | Valid with warnings | Invalid |
 |---|---|---|---|---|---|---|---|---|
@@ -273,9 +272,46 @@ un_scan.py --configs S,F0 --all-assets --label baseline` (pinned to `0xFFFF`; on
 
 ---
 
+## Mega-polish verification (2026-12-21)
+
+**Owner's scope:** one minimal pass. It must build clean, the tests must be correct and pass, the logic must work and real bugs must be fixed. No new features, refactors or benchmark campaigns. Two queue jobs ran. No C++ changed in this pass, so no further build job was needed.
+
+| # | Check | Command / job | Result |
+|---|---|---|---|
+| MP-1 | Build, tests, seed, F1, mutate, F1 + I0–I3, reseed | job `20261221_130108_297834` (13:10–13:13): `build.bat` editor + game, `run_tests.bat`, `seed.py seed --seed 1 --assets 1000`, `run_scan.py --configs F1 --runs 1 --no-prime --label polish_f1`, `seed.py mutate`, `run_scan.py --configs F1,I0,I1,I2,I3 --runs 1 --no-prime --changes …\changes.txt --label polish_incr`, reseed | Exit 0. Builds: editor and game, both from a fresh makefile, `Result: Succeeded`, **0 errors, 0 warnings**. **Tests ✅ 8/8** (`Found 8 automation tests based on 'GameplayLint'`, all `Result={Success}`, `TEST COMPLETE. EXIT CODE: 0`). Seed: manifest sha256 `11fdc0bea9a7fe60…`, the same as in every earlier N = 1,000 job. F1: batch `2026-12-21_131226_polish_f1`. Incremental: batch `2026-12-21_131245_polish_incr`, **I2 invalid** (MP-2) |
+| MP-2 | Why the first I2 run "passed" in 2.4 s | the log of MP-1 | **The editor crashed during engine start-up:** `Assertion failed: !m_IsReadOnly [ZenServerState.cpp] [Line: 344]`. The callstack holds only `Core`, `Zen`, `DerivedDataCache` and `UnrealEditor-Cmd` frames, during DDC start-up. The three GameplayLint plugins had been mounted, but no project module had been loaded yet. **An engine-side failure, not a project bug** (below). It was still marked `ok=True`, because a crash exits with 3, the same code as "assets failed". **That was a real harness bug, now fixed** in `run_scan.py` (`05` D6) |
+| MP-3 | Incremental re-run with the fixed harness | job `20261221_131446_e4f9f6` (13:33–13:34): `seed.py mutate`, `run_scan.py --configs F1,I0,I1,I2,I3 --runs 1 --no-prime --changes … --label polish_incr2`, reseed | Exit 0. All five runs ok, and each wrote its report; no crash. Batch `2026-12-21_133333_polish_incr2`. Reseed manifest `11fdc0bea9a7fe60…` (the corpus is back to the clean baseline). Scored afterwards with `python -I Tools/score.py --batch 2026-12-21_133333_polish_incr2 --incremental 2026-12-21_131226_polish_f1` (plain Python, not a UE job). `score.py --selftest` passed |
+
+**The I2 crash, read from the engine source.** `ZenServerState(bool ReadOnly)` opens the shared-memory map `Global\ZenMap` or `Local\ZenMap`. If that fails, it returns before it sets `m_IsReadOnly`, which keeps its default `true` (`ZenServerState.cpp:242–252`, `ZenServerState.h:55`). The writable lookup then asserts `check(!m_IsReadOnly)` (`ZenServerState.cpp:342–345`). The log line just before the crash reads "Found existing instance running on port 8558 matching our settings". In 15 of the other 16 editor starts in the two jobs, the log instead reads "No current process using the data dir found, launching a new instance". The exception is the run just before the crash (I1). It logged two warnings: "Found locked valid lock file … but can't find registered process", then "Found locked but invalid lock file …, attempting shut down of zenserver". It then started a new server. So the shared Zen state was already inconsistent when I2 started. The crash happened when I2 tried to attach to the server that I1 had started, while that server's state map was going away **[inferred: the timing was not traced]**. It happened once in 17 editor starts across the two jobs, and the same configuration ran cleanly in MP-3. Nothing in the project's code runs before that point. The F-6 Zen retry (above) is another sign that this shared local Zen server is flaky.
+
+**The harness bug and its fix.** `run_scan.py` accepted exit 0 or 3 for a GameplayLint run, and 3 is also what the engine's crash handler returns (`LaunchWindows.cpp:293`, `WindowsPlatformMisc.cpp:1466`). A GameplayLint run is now `ok` only if it **also wrote its JSON report**. The summary line names the new condition. The first batch's summary is kept, with a note that marks its I2 run invalid.
+
+**Results of the verification runs (N = 1,000, seed 1, one run each: correctness checks, not timing benchmarks):**
+
+| Batch | What it shows |
+|---|---|
+| `2026-12-21_131226_polish_f1` | SC1 **200 / 200 (100 %)** at rule level, every cell 100 %. SC2 **0 of 802** controls, 0 wrong-rule findings. Held out 0 / 1, masked 7 / 7 (flagged by their own `IsDataValid`). Per-rule time per asset: worst median 0.0319 ms (DanglingRow), worst p99 0.0600 ms. The same as the S7 batch of 2026-11-21 |
+| `2026-12-21_133333_polish_incr2` + incremental score | After M1–M4: **914 new findings** (M1 271, M2 624, M3 19), 0 disappeared, **0 unexplained** (M4 added none). **I0** (stock incremental, rules off) 4 assets, 0 / 914. **I1** (rules on, no dependents) 4 assets, **1 / 914 (0.1 %)**. **I2** (coarse dependents) 843 assets, 914 / 914, 1,703 dependents added, gathering 3.3 ms. **I3** (precise dependents) **493 assets, 914 / 914 (100 %)**, 683 dependents added, gathering 5.6 ms |
+| `2026-12-21_131245_polish_incr` (first attempt) | F1, I0, I1 and I3 agree with the re-run exactly: I3 914 / 914, 683 dependents, gathering 4.9 ms. I2 invalid (MP-2) |
+
+- **Validation-phase time** (single runs, indicative only): in the re-run, F1 1.55 s and I3 1.79 s; in the first attempt, F1 1.21 s and I3 1.59 s. At N = 1,000, I3's validation phase was **longer** than F1's in both runs, although it validated about half as many assets. The cause was **not investigated** in this pass (no profiling campaign).
+- **H1 ✅ supported at N = 1,000.** With the rules on, the stock change-only path (I1) found 1 of the 914 new defects. Re-checking the dependents (I3) found all of them.
+
+**Deliberately not done** (owner's scope for this pass; each one stays open):
+- **The Phase 8 matrix:** N = 500 and 5,000, F0–F3 interleaved, I0–I3 with four interleaved runs each. So SC4 and SC7 remain unmeasured to the protocol, and SC1, SC2 and SC6 are answered only at N = 1,000.
+- **The on-save half of H3** (the script entry point on already-loaded assets).
+- **S9** (the fixer) and **S10** (the cook-reachability rule): dropped on 2026-11-21, kept in `12`.
+- **A per-struct cache in the walker** (S5 review, R1): a candidate in `11`, waiting for data.
+- **The cause of I3's longer validation phase at N = 1,000.**
+- **A new package and packaged smoke run.** The game target was built in MP-1. The last packaged smoke run is F-6 (2026-11-21); no runtime code changed since.
+- **M1–M3 as separate changes.** They are applied together by design (`01` §7.1), and each new finding is attributed to its mutation by `score.py`.
+- **Video and media** (owner's decision).
+
+---
+
 ## Success criteria: results from the data that exists (N = 1,000, seed 1)
 
-The criteria were fixed in `01` §7.4 before any rule existed. Phase 8's matrix (three sizes, F0–F3 interleaved, I0–I3) **was not run**, so every criterion is answered only at N = 1,000, from the batches below, or is marked not measured.
+The criteria were fixed in `01` §7.4 before any rule existed. Phase 8's matrix (three sizes, F0–F3 interleaved, I0–I3 with repeated runs) **was not run**, so every criterion is answered only at N = 1,000, from the batches below, or is marked not measured.
 
 | Criterion | Target | Result | Data |
 |---|---|---|---|
@@ -284,9 +320,11 @@ The criteria were fixed in `01` §7.4 before any rule existed. Phase 8's matrix 
 | **SC3** Gap over stock | ≥ 50 % of defects found by F1 and not flagged at all by F0 | ✅ **172 / 200 (86 %)**. F0 flagged only the 28 unknown tags, through the tag system's load warning, as warnings (asset still valid); F1 reports them as errors with a rule ID and a field path. Rows, curves and all UB defects: stock 0 | `2026-11-21_041526_baseline` (S and F0, 4 + 4 runs) vs `…_s7` |
 | **SC4** Full-scan overhead | Validation phase F1 ≤ 1.10 × F0 (F2, F3 ≤ 1.05 ×), N = 1,000 and 5,000 | **Not measured** to the protocol (no interleaved F0/F1 batch). Indicative only: one F1 run 1.29 s vs F0 median 0.97 s, about 1.33 ×, which **would fail** the target if an interleaved batch confirmed it. The F1 run also logs 200 findings that F0 doesn't | `…_s7` vs `…_baseline`, different batches |
 | **SC5** On-save cost | Per-asset rule time median ≤ 0.5 ms, p99 ≤ 5 ms | ✅ **at N = 1,000:** worst median 0.032 ms (DanglingRow), worst p99 0.062 ms. One run | `…_s7` `check_times_ms` |
-| **SC6** Incremental completeness | I3 finds 100 % of the new defects after M1–M3; M4 adds 0 | **Not measured.** The code and the scorer exist; no I run was made | — |
-| **SC7** Incremental speed | I3 validation ≤ 10 % of F1's at N = 5,000; gathering ≤ 1.0 s | **Not measured** | — |
+| **SC6** Incremental completeness | I3 finds 100 % of the new defects after M1–M3; M4 adds 0 | ✅ **at N = 1,000: I3 914 / 914 (100 %)**: M1 271, M2 624, M3 19; M4 added 0 (0 unexplained). Reported for comparison: I0 0 / 914, I1 1 / 914, I2 914 / 914 (843 assets against I3's 493). One run per configuration; not measured at other N | `2026-12-21_133333_polish_incr2` vs `2026-12-21_131226_polish_f1` (mega-polish verification) |
+| **SC7** Incremental speed | I3 validation ≤ 10 % of F1's at N = 5,000; gathering ≤ 1.0 s | **Not measured at N = 5,000.** Indicative at N = 1,000, from single runs: gathering 5.6 ms (well under 1.0 s), but I3's validation phase was 1.79 s against F1's 1.55 s, so the time half **would not be met** at this size. The cause was not investigated | same |
 | **E1** Extensibility | A new pack changes 0 core lines | ✅ S7: 0 lines under `Plugins/GameplayLintCore/` | `09` S7 |
 | **E2** Reproducibility | Same seed, same corpus hash; another seed, another hash | ✅ seed 1 twice `38a3e124…`, seed 2 `e6bdcc7a…`, in two jobs | `09` P5-2, P5-3 |
 
-**Hypotheses:** H2 and H4 are supported, and H3 (fresh-load half) too (`09` S3 baseline). H5 is partly answered. H1 and H6 are not measured: they needed the incremental and multi-size runs.
+**Re-confirmed on 2026-12-21** (batch `2026-12-21_131226_polish_f1`, same build as the 8/8 test run): SC1 200 / 200, SC2 0 of 802, SC5 worst median 0.0319 ms and worst p99 0.0600 ms.
+
+**Hypotheses:** H2 and H4 are supported, and H3 (fresh-load half) too (`09` S3 baseline). H1 is supported at N = 1,000 (mega-polish verification: I1 1 / 914, I3 914 / 914). H5 is partly answered. H6 is not measured: it needs the multi-size runs.

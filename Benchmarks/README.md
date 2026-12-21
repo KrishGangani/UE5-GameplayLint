@@ -54,6 +54,9 @@ Runs:              per combination: smallest multiple of the config count that i
 
 | Batch | Configs | N | Runs | Purpose | Summary |
 |---|---|---|---|---|---|
+| `2026-12-21_133333_polish_incr2` | F1, I0–I3 (mutated corpus) | 1,000 | 1 each | Mega-polish: SC6 incremental correctness, the re-run with the fixed harness | [summary](Summaries/2026-12-21_133333_polish_incr2_summary.md) · [incremental](Summaries/2026-12-21_133333_polish_incr2_incremental.md) |
+| `2026-12-21_131245_polish_incr` | F1, I0–I3 (mutated corpus) | 1,000 | 1 each | Mega-polish: first incremental attempt | **I2 invalid** (engine start-up crash, `09` MP-2); the summary is kept and marked. [summary](Summaries/2026-12-21_131245_polish_incr_summary.md) · [incremental](Summaries/2026-12-21_131245_polish_incr_incremental.md) |
+| `2026-12-21_131226_polish_f1` | F1 | 1,000 | 1 | Mega-polish: F1 correctness re-check, and the reference for the incremental scores | [summary](Summaries/2026-12-21_131226_polish_f1_summary.md) · [score](Summaries/2026-12-21_131226_polish_f1_score.md) |
 | `2026-11-21_035120_baseline` | S, F0 | 1,000 | 4 + 4, + priming | S3 baseline, first attempt | **Invalid:** the corpus's tag files loaded no tags (`09` P5-2); the summary is kept and marked |
 | `2026-11-21_083618_s7` | F1 | 1,000 | 1 | S7 correctness: all six rules | [summary](Summaries/2026-11-21_083618_s7_summary.md) · [score](Summaries/2026-11-21_083618_s7_score.md) |
 | `2026-11-21_061551_s6` | F1 | 1,000 | 1 | S6 correctness: the curve rule | [summary](Summaries/2026-11-21_061551_s6_summary.md) · [score](Summaries/2026-11-21_061551_s6_score.md) |

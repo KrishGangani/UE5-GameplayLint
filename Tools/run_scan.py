@@ -174,7 +174,11 @@ def run_one(name: str, config: str, args) -> dict:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True)
     record.update(exit_code=exit_code, wall_seconds=round(time.time() - started, 3), **parse_log(log))
     # Stock: 0, or 1 when validation errors were logged. GameplayLint: 0, or 3 when assets failed (-FailOn=Error).
-    record["ok"] = exit_code in ((0, 1) if CONFIGS[config] is None else (0, 3)) and record["permanent_tag_warnings"] == 0
+    # 3 is also what a crashed editor returns (Windows exception handler: RequestExitWithStatus(1, 3)), so a GameplayLint
+    # run is ok only if it also wrote its report (09, mega-polish: a start-up crash in the engine's Zen code passed as ok).
+    wrote_report = CONFIGS[config] is None or os.path.exists(report)
+    record["ok"] = (exit_code in ((0, 1) if CONFIGS[config] is None else (0, 3)) and wrote_report
+                    and record["permanent_tag_warnings"] == 0)
     if os.path.exists(report):
         with open(report, encoding="utf-8") as handle:
             data = json.load(handle)
@@ -213,7 +217,7 @@ def write_summary(batch: str, manifest: dict) -> str:
                      f"{counts.get('checked', 'n/a')} | {counts.get('invalid', 'n/a')} | {counts.get('warnings', 'n/a')} | "
                      f"{first.get('findings', 'n/a')} |")
     failed = [r["name"] for r in manifest["runs"] if not r.get("ok", True)]
-    lines += ["", f"Runs not ok (unexpected exit code, or a permanent corpus tag reported invalid): {', '.join(failed) if failed else 'none'}.",
+    lines += ["", f"Runs not ok (unexpected exit code, no report written, or a permanent corpus tag reported invalid): {', '.join(failed) if failed else 'none'}.",
               "Detection and false positives: `python -I Tools/score.py --batch " + batch + "`."]
     path = os.path.join(SUMMARY_DIR, batch + "_summary.md")
     with open(path, "w", encoding="utf-8") as handle:

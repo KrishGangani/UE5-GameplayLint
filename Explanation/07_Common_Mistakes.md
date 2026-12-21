@@ -86,6 +86,7 @@ Paths are relative to `Engine/`; `EVS.cpp` is `Plugins/Editor/DataValidation/Sou
 | ⚠ caught (code review): **forgetting tables that inherit rows** (`UCompositeDataTable`) | A handle to a composite's row breaks unseen when a parent table loses it | Follow a composite referencer as if it had changed | A test with a parent, a composite and a handle |
 | ⚠ caught (code review): **settings changes detected by one exact file name, modified only** | Deleting the file, or a platform layer, changes verdicts unseen | Any `*Editor.ini`, modified or deleted | List the config hierarchy of the settings class |
 | ⚠ caught (code review): **a scoring rule that can explain any finding** (every new UB finding counted as M3) | A control mutation (M4) can never fail | Attribute by an exact mark: the rows and tables M1 edits, the component name `M3Ticker` | Inject an unrelated finding and check it is reported as unexplained |
+| ❌ happened (mega-polish, 2026-12-21): **trusting an exit code that means two things**. Our commandlet returns 3 for "assets failed", and the engine's crash handler also returns 3. An editor that crashed in engine start-up was marked ok | A run far shorter than its siblings (2.4 s against about 7.5 s), with no report and `n/a` in the summary | A run is ok only if its exit code is expected **and** it wrote its report (`05` D6) | Search the run's log for `Critical error` and check that the report file exists |
 
 ## Data Validation: pitfalls found in Phase 2 (designed against)
 

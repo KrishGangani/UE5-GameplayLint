@@ -1,0 +1,300 @@
+{
+ "batch": "2026-12-21_131245_polish_incr",
+ "configs": [
+  "F1",
+  "I0",
+  "I1",
+  "I2",
+  "I3"
+ ],
+ "runs_per_config": 1,
+ "all_assets": false,
+ "changes": "D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\GameplayLint\\Saved\\GLSeed\\changes.txt",
+ "environment": {
+  "date": "2026-12-21T13:12:45",
+  "engine": "5.8.4 (CL 58902052)",
+  "build_config": "Development editor, UnrealEditor-Cmd.exe in commandlet mode",
+  "compiler": "MSVC 14.44.35229, Windows SDK 10.0.22621.0",
+  "cpu": "Intel(R) Core(TM) i7-14650HX",
+  "ram_gb": "31.6",
+  "os": "Microsoft Windows 11 Home Single Language build 26300",
+  "power_plan": "Power Scheme GUID: 6fecc5ae-f350-48a5-b669-b472cb895ccf  (Turbo)",
+  "on_ac_power": true,
+  "cpu_affinity": "0xFFFF (performance cores only; hybrid CPU)",
+  "common_args": [
+   "-unattended",
+   "-nullrhi",
+   "-nosplash",
+   "-traceautostart=0",
+   "-BUILDMACHINE",
+   "-stdout",
+   "-FullStdOutLogOutput"
+  ]
+ },
+ "corpus": {
+  "assets": 1000,
+  "seed": 1,
+  "sha256": "11fdc0bea9a7fe60ed0a629ee915a320063ab5cf47097c2f7e40c07b5485b258",
+  "ground_truth": "2026-12-21_131245_polish_incr_groundtruth.json"
+ },
+ "runs": [
+  {
+   "name": "2026-12-21_131245_polish_incr_F1_N1000_r1",
+   "config": "F1",
+   "command": [
+    "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe",
+    "D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\GameplayLint\\GameplayLint.uproject",
+    "-run=GameplayLint",
+    "-Report=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\Benchmarks\\Raw\\2026-12-21_131245_polish_incr_F1_N1000_r1.json",
+    "-GameplayLintRules=All",
+    "-Paths=/Game/GLSeed",
+    "-unattended",
+    "-nullrhi",
+    "-nosplash",
+    "-traceautostart=0",
+    "-BUILDMACHINE",
+    "-stdout",
+    "-FullStdOutLogOutput",
+    "-abslog=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\Benchmarks\\Raw\\2026-12-21_131245_polish_incr_F1_N1000_r1.log"
+   ],
+   "exit_code": 3,
+   "wall_seconds": 7.593,
+   "result_lines": {
+    "valid": 426,
+    "valid_with_warnings": 60,
+    "invalid": 524,
+    "not_validated": 0
+   },
+   "commandlet_seconds": 1.41,
+   "zen_retry": false,
+   "permanent_tag_warnings": 0,
+   "ok": true,
+   "times_s": {
+    "process_start_to_main": 5.427082698792219,
+    "main_to_validate": 0.16164559870958328,
+    "validate": 1.2091244012117386
+   },
+   "counts": {
+    "requested": 1010,
+    "checked": 1010,
+    "valid": 486,
+    "invalid": 524,
+    "warnings": 453,
+    "skipped": 0,
+    "unable": 0
+   },
+   "findings": 1114,
+   "dependents": {}
+  },
+  {
+   "name": "2026-12-21_131245_polish_incr_I0_N1000_r1",
+   "config": "I0",
+   "command": [
+    "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe",
+    "D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\GameplayLint\\GameplayLint.uproject",
+    "-run=GameplayLint",
+    "-Report=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\Benchmarks\\Raw\\2026-12-21_131245_polish_incr_I0_N1000_r1.json",
+    "-GameplayLintRules=None",
+    "-Changes=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\GameplayLint\\Saved\\GLSeed\\changes.txt",
+    "-unattended",
+    "-nullrhi",
+    "-nosplash",
+    "-traceautostart=0",
+    "-BUILDMACHINE",
+    "-stdout",
+    "-FullStdOutLogOutput",
+    "-abslog=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\Benchmarks\\Raw\\2026-12-21_131245_polish_incr_I0_N1000_r1.log"
+   ],
+   "exit_code": 0,
+   "wall_seconds": 7.516,
+   "result_lines": {
+    "valid": 4,
+    "valid_with_warnings": 0,
+    "invalid": 0,
+    "not_validated": 0
+   },
+   "commandlet_seconds": 1.34,
+   "zen_retry": false,
+   "permanent_tag_warnings": 0,
+   "ok": true,
+   "times_s": {
+    "process_start_to_main": 5.441424399614334,
+    "main_to_validate": 0.16533169895410538,
+    "validate": 1.1485456004738808
+   },
+   "counts": {
+    "requested": 4,
+    "checked": 4,
+    "valid": 4,
+    "invalid": 0,
+    "warnings": 0,
+    "skipped": 0,
+    "unable": 0
+   },
+   "findings": 0,
+   "dependents": {}
+  },
+  {
+   "name": "2026-12-21_131245_polish_incr_I1_N1000_r1",
+   "config": "I1",
+   "command": [
+    "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe",
+    "D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\GameplayLint\\GameplayLint.uproject",
+    "-run=GameplayLint",
+    "-Report=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\Benchmarks\\Raw\\2026-12-21_131245_polish_incr_I1_N1000_r1.json",
+    "-GameplayLintRules=All",
+    "-GameplayLintDependents=Off",
+    "-Changes=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\GameplayLint\\Saved\\GLSeed\\changes.txt",
+    "-unattended",
+    "-nullrhi",
+    "-nosplash",
+    "-traceautostart=0",
+    "-BUILDMACHINE",
+    "-stdout",
+    "-FullStdOutLogOutput",
+    "-abslog=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\Benchmarks\\Raw\\2026-12-21_131245_polish_incr_I1_N1000_r1.log"
+   ],
+   "exit_code": 0,
+   "wall_seconds": 7.522,
+   "result_lines": {
+    "valid": 3,
+    "valid_with_warnings": 1,
+    "invalid": 0,
+    "not_validated": 0
+   },
+   "commandlet_seconds": 1.35,
+   "zen_retry": false,
+   "permanent_tag_warnings": 0,
+   "ok": true,
+   "times_s": {
+    "process_start_to_main": 5.482908800244331,
+    "main_to_validate": 0.15636629983782768,
+    "validate": 1.166770301759243
+   },
+   "counts": {
+    "requested": 4,
+    "checked": 4,
+    "valid": 4,
+    "invalid": 0,
+    "warnings": 1,
+    "skipped": 0,
+    "unable": 0
+   },
+   "findings": 1,
+   "dependents": {}
+  },
+  {
+   "name": "2026-12-21_131245_polish_incr_I2_N1000_r1",
+   "config": "I2",
+   "command": [
+    "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe",
+    "D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\GameplayLint\\GameplayLint.uproject",
+    "-run=GameplayLint",
+    "-Report=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\Benchmarks\\Raw\\2026-12-21_131245_polish_incr_I2_N1000_r1.json",
+    "-GameplayLintRules=All",
+    "-GameplayLintDependents=Coarse",
+    "-Changes=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\GameplayLint\\Saved\\GLSeed\\changes.txt",
+    "-unattended",
+    "-nullrhi",
+    "-nosplash",
+    "-traceautostart=0",
+    "-BUILDMACHINE",
+    "-stdout",
+    "-FullStdOutLogOutput",
+    "-abslog=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\Benchmarks\\Raw\\2026-12-21_131245_polish_incr_I2_N1000_r1.log"
+   ],
+   "exit_code": 3,
+   "wall_seconds": 2.449,
+   "result_lines": {
+    "valid": 0,
+    "valid_with_warnings": 0,
+    "invalid": 0,
+    "not_validated": 0
+   },
+   "commandlet_seconds": null,
+   "zen_retry": false,
+   "permanent_tag_warnings": 0,
+   "ok": true
+  },
+  {
+   "name": "2026-12-21_131245_polish_incr_I3_N1000_r1",
+   "config": "I3",
+   "command": [
+    "C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe",
+    "D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\GameplayLint\\GameplayLint.uproject",
+    "-run=GameplayLint",
+    "-Report=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\Benchmarks\\Raw\\2026-12-21_131245_polish_incr_I3_N1000_r1.json",
+    "-GameplayLintRules=All",
+    "-GameplayLintDependents=Precise",
+    "-Changes=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\GameplayLint\\Saved\\GLSeed\\changes.txt",
+    "-unattended",
+    "-nullrhi",
+    "-nosplash",
+    "-traceautostart=0",
+    "-BUILDMACHINE",
+    "-stdout",
+    "-FullStdOutLogOutput",
+    "-abslog=D:\\UNREAL PORTFOLIO\\P10_GameplayLint\\Benchmarks\\Raw\\2026-12-21_131245_polish_incr_I3_N1000_r1.log"
+   ],
+   "exit_code": 3,
+   "wall_seconds": 7.796,
+   "result_lines": {
+    "valid": 3,
+    "valid_with_warnings": 14,
+    "invalid": 476,
+    "not_validated": 0
+   },
+   "commandlet_seconds": 1.8,
+   "zen_retry": false,
+   "permanent_tag_warnings": 0,
+   "ok": true,
+   "times_s": {
+    "process_start_to_main": 5.211704798042774,
+    "main_to_validate": 0.16784070059657097,
+    "validate": 1.5917591005563736
+   },
+   "counts": {
+    "requested": 493,
+    "checked": 493,
+    "valid": 17,
+    "invalid": 476,
+    "warnings": 407,
+    "skipped": 0,
+    "unable": 0
+   },
+   "findings": 1020,
+   "dependents": {
+    "GL.Data.UnknownTag": {
+     "calls": 1,
+     "assets_added": 388,
+     "ms": 0.8003
+    },
+    "GL.Data.DanglingRow": {
+     "calls": 1,
+     "assets_added": 241,
+     "ms": 3.9642999999999997
+    },
+    "GL.Data.Curve": {
+     "calls": 1,
+     "assets_added": 0,
+     "ms": 0.0052
+    },
+    "GL.UB.TickOutsideBudget": {
+     "calls": 1,
+     "assets_added": 18,
+     "ms": 0.0537
+    },
+    "GL.UB.ClientTickGroup": {
+     "calls": 1,
+     "assets_added": 18,
+     "ms": 0.0334
+    },
+    "GL.UB.ClientNeverTicks": {
+     "calls": 1,
+     "assets_added": 18,
+     "ms": 0.0314
+    }
+   }
+  }
+ ]
+}

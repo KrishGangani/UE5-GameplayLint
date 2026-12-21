@@ -12,7 +12,8 @@ The baseline answered it before any rule existed. The stock run flagged 28 of 20
 - The corpus is generated from a seed, with ground truth, near-misses that must pass, held-out kinds that v1 is expected to miss, and a masked set.
 - The criteria were fixed before the rules.
 - The first baseline was thrown away and kept as INVALID: the seeded tag files had loaded no tags. The run script now refuses such a run.
-- What wasn't measured (full-scan overhead under the protocol, incremental runs, other sizes) is marked "not measured".
+- What wasn't measured (full-scan overhead under the protocol, incremental speed, other sizes) is marked "not measured".
+- The run script once accepted an editor that had crashed in engine start-up, because the crash exit code (3) equals "assets failed". It now also requires the run's report, and the affected run is marked invalid.
 
 **4. How does one rule see values in arrays, maps, instanced objects and Blueprint templates?**
 A shared walker uses `FPropertyValueIterator` with a match-all property class. It skips transient properties, and it follows instanced sub-objects, DataTable rows, the Blueprint class default object and every component template (`AActor::ForEachComponentOfActorClassDefault`). It hands each rule the memory, the declaring property (for metadata such as `LintRequired`) and a readable path.
@@ -24,7 +25,7 @@ A baseline in which every tag was unknown. The seeder wrote `+GameplayTagList=` 
 A test held its rule objects in raw pointers. Compiling a test Blueprint runs a garbage collection (`BlueprintCompilationManager.cpp:423–427`), so the next `ValidateLoadedAsset` read freed memory. The fix was `TStrongObjectPtr` for every object that must survive more than one call.
 
 **7. How do incremental runs find the victims of a change?**
-The engine re-checks the referencers only of *deleted* packages. Each rule adds its own dependents through `GetAssetsToValidateFromChangelist`, from the asset registry: searchable names for tags and rows, package referencers, and the Blueprint class hierarchy. Precise mode adds only referencers that name a row or tag that is now gone. The code is built and unit-tested, but its completeness and speed (SC6, SC7) were **not measured**.
+The engine re-checks the referencers only of *deleted* packages. Each rule adds its own dependents through `GetAssetsToValidateFromChangelist`, from the asset registry: searchable names for tags and rows, package referencers, and the Blueprint class hierarchy. Precise mode adds only referencers that name a row or tag that is now gone. Completeness (SC6) was measured at N = 1,000, one run per configuration. After the mutations, the full scan had 914 new findings. Precise mode (I3) found all 914 and validated 493 assets; the changed-only path with rules on (I1) found 1. Speed (SC7) is defined at N = 5,000 and was **not measured** there. At N = 1,000, I3's validation phase was not shorter than a full scan's, and the cause is still open (`09`, mega-polish verification).
 
 **8. What did code review catch that tests didn't?**
 - Ignoring `bAutoActivate`: an auto-activating component's tick is enabled by `Activate`.

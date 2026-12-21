@@ -4,11 +4,11 @@
 
 **Domain:** Editor tools & automation · developer productivity · **Difficulty:** ★★★☆☆ · **Engine:** UE 5.8.4
 
-> **Status: v1, measured at one corpus size.** Phases 1–5 are done: the framework, two rule packs (six rules) and incremental dependents are built, with 0 warnings and 8/8 automation tests passing. On a seeded 1,000-asset corpus, GameplayLint finds **200 of 200** seeded defects with **0 false alarms** in 802 control assets. The stock engine run flags 28 of them. The full profiling matrix (three corpus sizes, incremental runs) was **not run**; those criteria are marked "not measured" in [09](Explanation/09_Testing_And_Benchmarks.md).
+> **Status: v1, measured at one corpus size.** Phases 1–5 are done: the framework, two rule packs (six rules) and incremental dependents are built, with 0 warnings and 8/8 automation tests passing. On a seeded 1,000-asset corpus, GameplayLint finds **200 of 200** seeded defects with **0 false alarms** in 802 control assets. The stock engine run flags 28 of them. After a change, the incremental run with dependents finds **914 of 914** new defects, where the change-only path finds 1 (one run each). Re-verified on 2026-12-21: clean build, 8/8 tests, and the same results. The full profiling matrix (three corpus sizes, interleaved repeated runs) was **not run**; those criteria are marked "not measured" in [09](Explanation/09_Testing_And_Benchmarks.md).
 
 | Phase | 1 Problem | 2 Research | 3 Architecture | 4 Foundation | 5 Implementation | 6 Explanation | 7 Testing | 8 Profiling | 9 Review | 10 Portfolio |
 |---|---|---|---|---|---|---|---|---|---|---|
-| State | ✓ | ✓ | ✓ final | ✓ | ✓ S1–S8 (S9, S10 dropped) | ✓ written with the code | partial (unit tests, N = 1,000 runs) | not run | per-step reviews | ✓ README, charts, Q&A (no video) |
+| State | ✓ | ✓ | ✓ final | ✓ | ✓ S1–S8 (S9, S10 dropped) | ✓ written with the code | partial (unit tests, N = 1,000 runs, incl. I0–I3) | not run | per-step reviews | ✓ README, charts, Q&A (no video) |
 
 ---
 
@@ -71,7 +71,8 @@ Seeded corpus: 1,000 assets, seed 1. It holds 200 seeded defects in every struct
 - **Not measured:**
   - the full-scan overhead against the stock run under the interleaved protocol. One indicative F1 run's validation phase was about 1.33 × F0's, outside the 1.10 × target;
   - the N = 500 / 5,000 trend;
-  - all incremental results (SC6, SC7).
+  - incremental speed (SC7, defined at N = 5,000). At N = 1,000, single runs only: gathering the dependents took 5.6 ms, but I3's validation phase (1.79 s) was longer than the full F1 scan's (1.55 s), so the time target would not be met at that size.
+- **Incremental completeness (SC6), N = 1,000, one run each:** after the mutations M1–M4, the full scan has 914 new findings. I3 (precise dependents) finds all 914 and validates 493 assets. I1 (rules on, changed assets only) finds 1. The control mutation M4 adds none.
 - Data and run log: [Benchmarks/](Benchmarks/README.md). Full criteria table: [09](Explanation/09_Testing_And_Benchmarks.md).
 
 ## Recorded demonstration
