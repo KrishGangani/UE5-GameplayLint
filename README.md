@@ -76,6 +76,8 @@ Seeded corpus: 1,000 assets, seed 1. It holds 200 seeded defects in every struct
 | Control assets with any finding | 0 / 802 | **0 / 802** |
 | Same result as the stock run when no rule is on (F0) | — | yes: identical per-asset results in 4 + 4 interleaved runs |
 
+**One known miss.** The corpus also holds one defect of a kind the rules do not know (a table and a row name kept in two plain fields). It was held out on purpose, is not part of the 200, and was not found (0 of 1). Seven more broken assets are already caught by their own class check and are not counted either ([09](Explanation/09_Testing_And_Benchmarks.md)).
+
 ## Benchmark results
 
 ![Rule time per checked asset](Benchmarks/Charts/rule_time_per_asset.svg)
