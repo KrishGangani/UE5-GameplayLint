@@ -8,7 +8,21 @@
 
 | Phase | 1 Problem | 2 Research | 3 Architecture | 4 Foundation | 5 Implementation | 6 Explanation | 7 Testing | 8 Profiling | 9 Review | 10 Portfolio |
 |---|---|---|---|---|---|---|---|---|---|---|
-| State | ✓ | ✓ | ✓ final | ✓ | ✓ S1–S8 (S9, S10 dropped) | ✓ written with the code | partial (unit tests, N = 1,000 runs, incl. I0–I3) | not run | per-step reviews | ✓ README, charts, Q&A (no video) |
+| State | ✓ | ✓ | ✓ final | ✓ | ✓ S1–S8 (S9, S10 dropped) | ✓ written with the code | partial (unit tests, N = 1,000 runs, incl. I0–I3) | not run | per-step reviews | ✓ README, charts, Q&A, film, recording |
+
+---
+
+## Showcase
+
+![The Reading Hall after the GameplayLint pass: 200 lit objects, one colour for each kind of rule](Media/Screenshots/Annotated/03_lint_annotated_web.jpg)
+
+A scan draws nothing, so this scene makes one visible. In "The Reading Hall" **every object stands for one asset of the test corpus**, and its card carries the asset's real name. The stock run passes first and lights up what it warned about. Then GameplayLint passes, and every seeded defect lights up in the colour of its rule. The card shows the finding, word for word from the report.
+
+| Before: the stock run, 28 of 200 | After a change: the dependents |
+|---|---|
+| ![The stock run has passed: 28 amber lights](Media/Screenshots/Raw/03_stock_web.jpg) | ![The ledger of tags changed: the assets that depend on it light up](Media/Screenshots/Raw/06_ledger_web.jpg) |
+
+**Honesty note.** The scene is for show. It replays recorded bench reports (N = 1,000 assets, one run), and its pace is chosen for the eye: it is not a timing. The defects were seeded on purpose. All numbers come from the bench. What stands in the hall, and what does not, is in [Media/README.md](Media/README.md); the art is CC0 ([CREDITS.md](CREDITS.md)) and not in git.
 
 ---
 
@@ -77,7 +91,7 @@ Seeded corpus: 1,000 assets, seed 1. It holds 200 seeded defects in every struct
 
 ## Recorded demonstration
 
-Not recorded (owner's decision: no video). The automation tests in `GameplayLintBench/Private/Tests/` show each rule on in-memory assets.
+A film (2560×1440, 65.5 s) and a real-time recording of the packaged Showcase (1920×1080 at 60 fps, 45 s) are in the portfolio's shared drive folder, not in git; [Media/README.md](Media/README.md) describes both. The automation tests in `GameplayLintBench/Private/Tests/` show each rule on in-memory assets.
 
 ## Source code
 
@@ -115,11 +129,11 @@ P10_GameplayLint\
 ├── README.md        ← this page (the project's portfolio page)
 ├── Explanation\     ← 00–12, research findings, raw notes, research copies
 ├── Benchmarks\      ← Raw\ + Summaries\, run protocol
-├── Media\           ← diagrams, screenshots, demo video
-├── Tools\           ← build, package, smoke and validate scripts; CPU mask (run and scoring scripts from S3)
+├── Media\           ← charts, Showcase screenshots (the videos are not in git)
+├── Tools\           ← build, package, smoke and validate scripts; CPU mask; run and scoring scripts; Tools\showcase\ makes the media
 └── GameplayLint\    ← the Unreal Engine project (UE 5.8.4)
 ```
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Unreal Engine itself is not included and is covered by Epic Games' own license.
+The Showcase art, sounds and music are CC0 and listed in [CREDITS.md](CREDITS.md); they are downloaded by `Tools/fetch_assets.py` and never committed. The code is MIT, see [LICENSE](LICENSE). Unreal Engine itself is not included and is covered by Epic Games' own license.

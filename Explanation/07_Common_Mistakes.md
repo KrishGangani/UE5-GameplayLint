@@ -105,3 +105,14 @@ Paths are relative to `Engine/`; `EVS.cpp` is `Plugins/Editor/DataValidation/Sou
 | An `ExcludedDirectories` entry that is too short | Unrelated folders silently stop being validated | It is a **substring** match (`EVS.cpp:1197–1208`): use full, unique paths such as `/Game/Developers/` | Log `IsPathExcludedFromValidation` for a few paths |
 | A validator that **modifies** the asset it checks | Packages become dirty on save or pre-submit; changes nobody asked for | Checks are read-only; only a user-clicked fixer may change data (`02` §8) | Look for dirty packages after a validation run |
 | Unattended changelist validation while the registry is still scanning | The process ends with a Fatal error (`EVS.cpp:1350–1355`) | Wait for the registry first (the stock commandlet's `WaitForAssetRegistry`) | The log line names the cause |
+
+## Showcase media mistakes (Stage B, media only)
+
+| # | Mistake | How you notice it | How to prevent it | How to debug it |
+|---|---|---|---|---|
+| I-1 | **Presenting the replay as the scan's speed** | A viewer thinks a scan takes 17 seconds, or that the pictures are a benchmark | The panel in the recording, the end card and `Media/README` say that it replays recorded reports; every number comes from `09` | Search `annotations.json`, `fiverr_kit.json`, `make_videos.py` and the kit's texts for numbers, and look each one up |
+| I-2 | **Letting the bench package cook the Showcase** | The bench package grows by gigabytes | `Tools\package.bat` names its map (`05` I3) | Compare the `Build\` fingerprint before and after (`09`, Stage B) |
+| I-3 | **Asking the debug canvas for its world** | The status lines never appear | Ask the player controller; the canvas has no world (`05` I2) | Put a breakpoint in `DrawStatus`: it is called, and returns early |
+| I-4 | **Claiming "every bug is found"** | The caption says 200 of 200 without the word "seeded" | The defects were put in by the generator. Say so next to the number, with N and the number of runs | Read every caption without its picture |
+| I-5 | **Switching the distance fog off with a maximum opacity of 0** | No light shafts at all, although volumetric fog is on | The engine then drops the whole fog, the volumetric part included (`ExponentialHeightFogComponent.cpp:127`). Use a very small value, 0.001 | Raise the density a lot. If nothing changes, the fog is not in the scene |
+| I-6 | **Two keys on one frame** | In a still, the lights go out in the second of its two frames | A value that is held needs one key, not a start and an end: the end key fell on the next still's first frame and mixed with its key (`ue_build_sequences.py`, `key_cues`) | Compare both frames of the camera cut |

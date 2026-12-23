@@ -1,0 +1,54 @@
+{
+ "project": "GameplayLint",
+ "accent": "#E2B25C",
+ "out_dir": "../../Portfolio/Fiverr",
+ "images": [
+  {
+   "input": "../../_wip/cover_source.png",
+   "name": "01_cover",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "kicker": "Unreal Engine 5 · C++ · Editor Tools",
+   "title": "GameplayLint",
+   "subtitle": "Finds the gameplay data that is broken but looks fine",
+   "metrics": [
+    {
+     "value": "200 / 200",
+     "label": "seeded defects found (stock: 28)"
+    },
+    {
+     "value": "0 / 802",
+     "label": "false alarms"
+    }
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Annotated/09_before_after.png",
+   "name": "02_before_after",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/05_finding.png",
+   "name": "03_finding",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "caption": "Every finding names the asset, the field and the reason"
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/06_ledger.png",
+   "name": "04_dependents",
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "caption": "A tag was removed: the assets that depend on it light up. Art: Poly Haven"
+  }
+ ]
+}

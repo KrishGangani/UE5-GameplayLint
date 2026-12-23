@@ -46,3 +46,35 @@
 About three quarters of a scan is editor start-up, which no rule can change. That is why SC4 compares **validation-phase** times, not process times (`01` §7.4).
 
 **Run-to-run noise:** stock wall 9.20–10.05 s over 4 runs; F0 9.10–9.34 s. One stock run logged one extra warning: `LogZenServiceInstance: … Failed attach as sponsor process`. That is the shared Zen server, not the corpus (found by diffing the grouped warnings of two runs).
+
+## 4. Showcase media: how the real-time recording was checked (Stage B, 2026-12-23; media only)
+
+Nothing in this section is a result of the project. These are checks that the **recording** is honest and smooth.
+
+**What it shows.** Two runs of the packaged Showcase build (`Build_Showcase\`) with the same schedule and camera path, joined with a plain cut: one with the stock run's findings, one with GameplayLint's. It replays the bench's recorded reports. The rules themselves are editor code and are not in a game build (`09` F-2), so a live scan inside this build is not possible, and the panel on screen says that it is a replay. The bench package `Build\` is not used and not changed.
+
+**What made the frame pacing even.** Four things, first found on UE5-AnimEventClock's capture and used here from the start (`capture_gameplay.py`):
+- **The timer policy** (`SetProcessInformation`, `IGNORE_TIMER_RESOLUTION` off). The engine's frame limiter sleeps with a 1 ms timer; Windows 11 may ignore that request for a covered window, and a 60 fps cap then gives a 17/17/29 ms cycle.
+- **The window on top**, so nothing covers it.
+- **A high-priority recorder and a machine at rest.** No other job of the queue ran during a take, and the PC cooled down for four minutes before it: a warm GPU clocks down, and frames then miss their slot.
+- **`DisableAllScreenMessages`**: the engine's own warnings stay in the log and out of the picture.
+
+**The probe before the take.** The same build and settings, with the CSV profiler and without a recorder, after 150 s of rest; the first 700 frames left out, 1,400 measured. It only decides whether to record. The limits: GPU median 13 ms or less, frame time p99 18.5 ms or less, no frame over 25 ms.
+
+| Probe | GPU median | Render thread median | Frame p99 | Longest frame |
+|---|---|---|---|---|
+| 1 | 7.01 ms | 11.45 ms | 18.65 ms | 21.2 ms |
+| 2 | 6.58 ms | 10.87 ms | 18.06 ms | 176.4 ms, one frame, in the render thread |
+
+Both missed a limit by a spike while the GPU had half of its time free, so the recording was made anyway and judged by its own frames. The cause of the 176 ms frame was not looked for.
+
+**The recording.** Before each run the PC rested for 240 s, and the script waited until the CPU was less than 25 % busy (19 % and 22 %). The GPU was at 70 °C and 68 °C at the start. A frame is held when its 60 Hz slot has no new frame, counted from the packet times of the raw recording:
+
+| Run | Held frames | Longest hold |
+|---|---|---|
+| Before (stock run's findings) | 0.20 % | one frame, never two in a row |
+| After (GameplayLint's findings) | 0.34 % | one frame, never two in a row |
+
+These numbers describe the recording, not the project. A first attempt stopped before it recorded, because it began with a build while another build held the build tool; the package is now a job of its own.
+
+**Settings of this process only** (`-dpcvars=`; no config file is written): high instead of epic quality for shadows, global illumination, reflections and effects, a resolution scale of 67 %, and cheaper lamp shadows (`capture_gameplay.py`'s `--cvars`, kept in the take's `.json`).

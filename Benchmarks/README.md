@@ -17,7 +17,7 @@ Every number in this project's write-up must trace back to a file in this folder
 
 | Folder | What goes in it | Rule |
 |---|---|---|
-| `Raw\` | Per-run JSON reports, logs, and one `_manifest.json` per batch (exact command lines, environment, corpus seed and hash, per-run results) | **Never edited.** Only the manifests are in git. Cited raw batches are attached as `<batch>_raw.zip` to this repository's **Releases** page |
+| `Raw\` | Per-run JSON reports, logs, and one `_manifest.json` per batch (exact command lines, environment, corpus seed and hash, per-run results) | **Never edited.** Only the manifests are in git. The captures of the v1 batches (up to 2026-11-21) are in `P10_GameplayLint_raw_benchmarks.zip` on this repository's **Releases** page (`raw-data-v1`); the captures of later batches stay on the author's PC |
 | `Summaries\` | Scores (recall, false positives per rule, kind and variant), time tables, charts | Each summary names the batch it was computed from |
 
 ## File naming

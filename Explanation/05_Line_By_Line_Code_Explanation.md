@@ -12,6 +12,7 @@
 | F | S5–S6 (data rules) | `GLDataRules.h/.cpp`, the pack's `Build.cs` and `.uplugin`, `Tests\GameplayLintRuleTests.cpp`, `Tests\GLTestHelpers.h` |
 | G | S7 (UpdateBudget pack) | `GLUpdateBudgetRules.h/.cpp`, the pack's `Build.cs` and `.uplugin`, `Config\DefaultEditor.ini`, the UpdateBudget test |
 | H | S8 (incremental runs) | `GLDataRulesDependents.cpp`, `GLUpdateBudgetDependents.cpp`, the core's dependents count, `Tools\score.py --incremental` |
+| I | Stage B (Showcase, media only) | `GLShowcaseDirector.h/.cpp`, `Tools\showcase\*`, `Tools\fetch_assets.py` |
 
 ---
 
@@ -597,3 +598,66 @@ A second rule pack, built against the core's public API only. **E1:** the S7 com
 |---|---|
 | `stock_flagged_by_rule` | Asset-level stock detection per defect class: the ground truth of the baseline batch and its first F0 report (any error or warning on the asset) |
 | `detection_chart`, `time_chart` | Plain SVG written by hand (no plotting library), so the charts can be regenerated with `python -I` alone. The numbers come from the S7 score file and the baseline batch |
+
+---
+
+## Part I · The Showcase (Stage B, media only)
+
+**What it is for.** The project is an editor tool: a scan draws nothing. The Showcase makes a scan visible. It is a library in which every object stands for one asset of the bench corpus, and the recorded reports of real scans light the objects up. **It is media only:** it does nothing unless a map holds an `AGLShowcaseDirector`, and only the git-ignored Showcase map does. No scan, test or measurement loads that map.
+
+**What is real and what is not.** Which object lights up, in which colour, and the text on its card come from the bench reports, word for word. The pace is not real: the scan takes about a second, the replay takes 17.
+
+### I1. `GLShowcaseDirector.h`
+
+| Line | What it does, and why |
+|---|---|
+| `USTRUCT() struct FGLShelfMesh { Mesh; Materials; }` | One kind of object. The materials are listed per kind, because the imported ones can't light up; the scene script builds versions that can. `UPROPERTY` on both members: without it the garbage collector doesn't know the references and the art could be freed |
+| `struct FGLShelfItem` | One asset of the corpus: where it stands, its name, `bStock` (the stock run warned about it), `Rule` (index of GameplayLint's finding, or -1), `Message`, `VictimRule` (its new finding after the mutations). An index instead of the rule's name: the material needs a number |
+| `int32 Rule = -1` | -1 means "no finding". 0 would silently mean the first rule |
+| `class AGLShowcaseDirector : public AActor` | One actor owns the shelves, the schedule and the camera. 1,002 actors would work too, but each would have a transform, a component and a draw call for no reason |
+| `UPROPERTY(EditAnywhere, Interp, …) float StockFront` … `SweepStrength` | The four values a Level Sequence keys. **Everything on screen follows from them**, so a render can begin at any frame and shows the same picture |
+| `StockFront = -100000.f` | "Has passed nothing": far left of the hall. 0 would be the middle of it |
+| `Meshes`, `Items`, `RuleNames`, `RuleColors`, `CardMesh` … `Parameters` | Written by `ue_build_scene.py`. The C++ has no path of any git-ignored asset, so the project builds without the art |
+| `LiveTimes`, `LiveLocations`, `LiveTargets` | The camera path of the real-time take: three lists instead of a struct, because a script sets them in one line each |
+| `TArray<int32> PassOrder` | The items in the order in which a front meets them. Not a `UPROPERTY`: plain numbers, nothing for the garbage collector |
+
+### I2. `GLShowcaseDirector.cpp`
+
+| Line | What it does, and why |
+|---|---|
+| `constexpr int32 NumCustomData = 8` | X, distance to the ledger, stock, rule, victim rule, name cell, finding cell, random. The materials read them by index, so the list stands once here and once in `ue_build_scene.py` |
+| Constructor: `Sheet->SetUsingAbsoluteLocation(true)` … | The light sheet belongs to the camera's actor but must stay where the front is |
+| `AddInstances`: `NewObject`, `SetupAttachment`, no `RegisterComponent` yet | Instances are added first and the component is registered once afterwards. Registering first would rebuild its render state while it is filled |
+| `SetCollisionEnabled(NoCollision)`, `SetCanEverAffectNavigation(false)` | Dressing. Nothing walks here, and collision for 2,004 instances costs start-up time |
+| `BuildShelves`: `Stream(1207)` | A fixed seed: every take shows the same hall |
+| `AddInstance(Transform, /*bWorldSpace*/ true)` then `SetCustomData(Index, Data)` | The object and its card get the same eight numbers, so they light up together |
+| `PassOrder.Sort(…X < …X)` | Once, at the start. Counting per frame is then a walk that stops at the front |
+| `ScatterDust` | 3,500 lit specks of 1 to 3 mm. The material moves them. They are visible only where the sun reaches them, as real dust |
+| `WriteParameters` | Writes six numbers to the material parameter collection. **This is the whole update of a frame**: the comparison "has the front passed me?" happens in the material, per instance |
+| `Sheet->SetVisibility(…)` | Off when there is no pass, so it costs nothing in most frames |
+| `UpdateLive`: `Front` is `Off` before the pass begins | Before its pass a run has no result, which is not the same as a front at the left wall |
+| `(bLintRun ? LintFront : StockFront) = Front` | The live take shows one run, chosen on the command line (`-GLShowcaseLint`). The other front stays at "has passed nothing" |
+| `SweepStrength`: `min(Time - Start, End - Time) / 0.5` | Fades the sheet over half a second. A light that jumps from nothing to full in one frame is a flash |
+| `UE_LOG(… "Live: GameplayLint pass")` | `capture_gameplay.py` reads the time of this line, so the take's record says where the pass begins |
+| `DrawStatus`: `PlayerController->GetWorld() != GetWorld()` | The debug canvas belongs to no world (`Canvas->GetWorld()` is null); the controller tells which world is drawn |
+| `Passed`, `Flagged` | Counted from the same data the materials use. The numbers on screen can't disagree with the picture |
+| `Message.Len() > 82 ? Message.Left(80) + TEXT("...") : Message` | The panel has room for about 82 characters. The dots say that the message goes on; a bare cut looks like a typing error. The asset name has no such limit, and one long Blueprint name runs into its message: a known flaw, see `09`, Stage B |
+| The last line of the panel | Says that this is a replay and not a timing. It is drawn by the game, so it is in every frame of the recording |
+
+**Weaknesses a reviewer would name.** `DrawStatus` walks up to 1,002 items every frame: fine for a recording, not for a game. The custom-data layout is agreed by a comment in two files. And the Showcase uses the runtime module, so a bench package built from now on would contain its class too. It would do nothing there, because no bench map places it; the present bench package was built before the class existed.
+
+### I3. `Tools\showcase\` and the media tools
+
+| File | What it does |
+|---|---|
+| `Tools\fetch_assets.py`, `assets_manifest.json`, `assets_lock.json` | Downloads the CC0 art from its sources, checks every file against a pinned SHA-256 and writes `CREDITS.md`. The art is never committed |
+| `layout.py` | The hall's measurements and the place of every shelf slot; no engine. All other scripts import it, so a card, a shelf board and an object agree |
+| `make_archive_data.py` → `archive_items.json` | Reads the bench reports (F1 of 2026-12-21, F0 of the baseline, I3 after the mutations) and the ground truth, checks the totals against the scores (200, 0 of 802, 28, 914) and writes one record per object. Fixture assets that are neither a scored defect nor a control are left out (`Media/README`) |
+| `make_meshes.py` | Writes bookcases, window bays, vault, table, lamp, ladder, books and cards as glTF, from numbers. Own geometry, so nothing needs a licence |
+| `make_textures.py` | Prints the names and findings on three textures: one cell per card |
+| `ue_import_assets.py`, `ue_build_scene.py` | Run inside the editor: import, build the materials, place everything, save `/Game/Showcase/Maps/Showcase` |
+| `shots.json`, `ue_build_sequences.py` | Cameras and cues as data; one Level Sequence per shot |
+| `run_mrq.py`, `render_shots.py` | Render a sequence with Movie Render Queue |
+| `package_showcase.bat`, `capture_gameplay.py`, `measure_repeats.py` | A separate package in `Build_Showcase\`, one real-time take of it, and the count of repeated frames |
+| `make_videos.py`, `make_stills.py`, `make_charts.py`, `Tools\annotate.py`, `Tools\fiverr_kit.py` | Cards, cuts, captions, charts and the upload kit. The charts read the committed score files; nothing is typed in |
+| `Tools\package.bat` (one line changed) | `-MapsToCook=` names the bench build's map. Without it the cooker takes every map under `Content\`, and a machine that has the Showcase would put it into the bench package |

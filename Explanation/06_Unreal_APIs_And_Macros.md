@@ -506,3 +506,62 @@
 6. **Common mistakes.** Forgetting the trailing `/` in the mount path when a registry query wants a path without it; adding the `Projects` module to the build rules is required.
 7. **Example.** `if (Plugin->GetLoadedFrom() == EPluginLoadedFrom::Project) { Roots.Add(FName(*Plugin->GetMountedAssetPath().LeftChop(1))); }`
 8. **In this project.** `ProjectAssets` in the data pack's dependents (`05` H1).
+
+---
+
+**Sections 30–34: used only by the Showcase (Stage B, media only; `05` Part I).**
+
+## 30. `UPROPERTY(Interp)`
+
+1. **What it is.** A specifier that lets a Level Sequence animate the property.
+2. **Why it exists.** Cinematics need to drive objects without custom code.
+3. **How it works.** A float track writes the property on every evaluated frame.
+4. **When to use it.** Values a shot decides, such as how far a pass has come.
+5. **When not to.** Values the actor writes itself every tick; the two writers would fight.
+6. **Common mistakes.** A section shorter than the shot: outside it the property returns to its placed value.
+7. **Example.** `UPROPERTY(EditAnywhere, Interp, Category = "Showcase") float LintFront = -100000.f;`
+8. **In this project.** The four fronts of `AGLShowcaseDirector`, keyed by `ue_build_sequences.py`.
+
+## 31. `UInstancedStaticMeshComponent` and per-instance custom data
+
+1. **What it is.** Many copies of one mesh in one component. Each copy can carry floats that the material reads.
+2. **Why it exists.** 1,002 objects and 1,002 cards as actors would cost memory and draw calls.
+3. **How it works.** `SetNumCustomDataFloats(n)`, `AddInstance(Transform, bWorldSpace)` returns the index, `SetCustomData(Index, Floats)`. The material reads them with *PerInstanceCustomData*.
+4. **When to use it.** Many copies that differ only by a few numbers.
+5. **When not to.** Things with their own logic, collision response or animation.
+6. **Common mistakes.** Relative transforms on a component whose actor moves (`SetUsingAbsoluteLocation` avoids it); reading the wrong index in the material.
+7. **Example.** `Cards->SetCustomData(Cards->AddInstance(Item.CardTransform, true), Data);`
+8. **In this project.** The objects, their cards and the dust.
+
+## 32. `UMaterialParameterCollection`
+
+1. **What it is.** An asset with named numbers that every material can read.
+2. **Why it exists.** One value for the whole world: without it, every material instance has to be found and written.
+3. **How it works.** `GetWorld()->GetParameterCollectionInstance(Collection)->SetScalarParameterValue(Name, Value)`. The instance belongs to the world, so two worlds don't disturb each other.
+4. **When to use it.** Weather, time of day, or here the position of a pass.
+5. **When not to.** Values that differ per object; use custom data.
+6. **Common mistakes.** A misspelled name: the call returns false and nothing changes. A collection takes at most two per material.
+7. **Example.** `Collection->SetScalarParameterValue(TEXT("LintFront"), LintFront);`
+8. **In this project.** Six numbers per frame light 1,002 objects.
+
+## 33. `UDebugDrawService`, `FCanvasTextItem`, `FCanvasTileItem`
+
+1. **What it is.** A hook that calls you with a canvas after a viewport is drawn, and items to put on it.
+2. **Why it exists.** Overlays without a HUD class.
+3. **How it works.** `Register(TEXT("Game"), Delegate)` with a show flag's name; the handle unregisters it.
+4. **When to use it.** Developer overlays, status lines in a recording.
+5. **When not to.** Player-facing UI (use UMG).
+6. **Common mistakes.** Not unregistering in `EndPlay`; asking the canvas for its world (it has none); expecting it in a Movie Render Queue render.
+7. **Example.** `DrawHandle = UDebugDrawService::Register(TEXT("Game"), FDebugDrawDelegate::CreateUObject(this, &AGLShowcaseDirector::DrawStatus));`
+8. **In this project.** The status lines of the real-time video.
+
+## 34. `FInterpCurveVector`
+
+1. **What it is.** A small curve of points over time, evaluated in C++.
+2. **Why it exists.** A smooth path without an asset.
+3. **How it works.** `AddPoint(Time, Value)`, an interpolation mode per point, `AutoSetTangents()` once, then `Eval(Time, Default)`.
+4. **When to use it.** Short fixed paths.
+5. **When not to.** Paths a designer edits: use a spline component or a Level Sequence.
+6. **Common mistakes.** Forgetting `AutoSetTangents()`: the path stops at every key.
+7. **Example.** `LocationPath.Eval(Time, FVector::ZeroVector)`
+8. **In this project.** The camera of the real-time take.

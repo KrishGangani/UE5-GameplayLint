@@ -36,3 +36,9 @@ _wip/
 
 # Portfolio deliverables (images, video, description) for Google Drive: kept out of git.
 Portfolio/
+
+# Showcase (media only): the art, the map built from it, its package and the renders. Rebuilt from
+# Tools/assets_manifest.json and Tools/showcase/. Never commit.
+GameplayLint/ArtSource/
+GameplayLint/Content/Showcase/
+Build_Showcase/

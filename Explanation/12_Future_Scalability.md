@@ -23,3 +23,7 @@ What v1 does not do, and how it would grow. The growth paths decided in Phase 3 
 ## Growth
 - **One rule pack per portfolio project**, from its documented mistakes. A pack needs no core change (E1).
 - **Suppressions with reasons and expiry**, CI trend reports, and a real-content false-positive rate measured on the other portfolio projects.
+
+## The Showcase (Stage B, media only)
+- **Live instead of replayed.** The Showcase replays recorded reports, because the rules are editor code and the film runs in a game build. An editor mode that lights up a real folder's assets while the commandlet runs would need the report subsystem's findings as events; the director's inputs (`FGLShelfItem`) already have the right shape.
+- **More objects.** Each object costs eight floats and no update, so 10,000 would work in the materials. The status panel would not: it counts by walking the items (`05` I2).

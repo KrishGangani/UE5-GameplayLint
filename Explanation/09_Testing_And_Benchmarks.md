@@ -328,3 +328,86 @@ The criteria were fixed in `01` §7.4 before any rule existed. Phase 8's matrix 
 **Re-confirmed on 2026-12-21** (batch `2026-12-21_131226_polish_f1`, same build as the 8/8 test run): SC1 200 / 200, SC2 0 of 802, SC5 worst median 0.0319 ms and worst p99 0.0600 ms.
 
 **Hypotheses:** H2 and H4 are supported, and H3 (fresh-load half) too (`09` S3 baseline). H1 is supported at N = 1,000 (mega-polish verification: I1 1 / 914, I3 914 / 914). H5 is partly answered. H6 is not measured: it needs the multi-size runs.
+
+## Stage B · Showcase media (2026-12-23; media only, no result changed)
+
+"The Reading Hall", its renders and its real-time recording ([05](05_Line_By_Line_Code_Explanation.md) Part I, [08](08_Debugging_And_Profiling.md) §4). **Nothing in this section is a result of the project:** no rule, test, corpus, config, scan or bench package was changed, and every number in the media is copied from the batches above. This section lists the Unreal jobs that made the media, what was checked, and what is still open.
+
+**Code added for the media.** `AGLShowcaseDirector` (game module, `05` Part I); `Tools\package.bat` now names the one map it cooks; `.gitignore` (the art, the generated Showcase content, `Build_Showcase\`); the scripts in `Tools\showcase\`; `fetch_assets.py`, `annotate.py`, `fiverr_kit.py` and the fonts. The three plugins, `GameplayLint.uproject` and `GameplayLint\Config\` are unchanged.
+
+### Where the media numbers come from
+
+| Number in the media | Source |
+|---|---|
+| 28 of 200, 172 not flagged | Stock run F0, batch `2026-11-21_041526_baseline` (four runs, all the same) |
+| 200 of 200, 0 of 802 | F1, batch `2026-12-21_131226_polish_f1`, N = 1,000, one run |
+| 0.032 ms median, 0.062 ms p99 | The slowest rule (`DanglingRow`), S7 batch, one run |
+| 1 of 914, 914 of 914 | I1 and I3, batch `2026-12-21_133333_polish_incr2`, one run per mode |
+| About 1.33× (1.29 s against 0.97 s) | SC4, **indicative only**: not measured to the protocol, target 1.10× |
+| 1.79 s against 1.55 s | SC7, **indicative only**: the incremental run was not faster at this size |
+
+### The Unreal jobs (machine-wide queue, `tools\ue_queue.py`)
+
+| Job | What | Result |
+|---|---|---|
+| `20261223_194007_6114ed`, `210544_e64e2b` | Editor builds of the director (second one: one result per take) | ok, 0 errors |
+| `20261223_194805_bc8d9f`, `201255_b705e9`, `205034_9e9f4c` | Art import, scene and sequence builds | ok; the scene step inside the first one failed on a script error and was run again |
+| `20261223_203323_83f251`, `205518_c7bdbe`, `212121_1b8c8f` | 1920×1080 previews of all stills and shots | ok; what they showed was fixed (below) |
+| `20261223_212121_e606c6`, `232632_8f7be8`, `232941_2a3d90`, `20261224_015559_5ca092` | Scene, sequences and the package `Build_Showcase` | Two attempts **failed** with "ConflictingInstance", because another build held the build tool; run again. The others ok |
+| CPU lane `20261223_212528_39fe21`, `20261224_031521_f826b1` | Editor and game build, 8 automation tests, packaged smoke of the bench package | ok (below) |
+| `20261223_234534_394445` (both lanes) | Real-time probes (`08` §4) and two fog strengths as stills | ok |
+| `20261223_212431_e03ab1`, `20261223_212436_f2c2d6`, `20261223_212426_c0f8af`, `20261223_212424_3aa528`, `20261223_212438_425769`, `20261223_212440_1eacb1`, `20261223_212433_be3231`, `20261223_212434_5dec0f` | The eight film shots, final | ok; no page-pool overflow, no video-memory error |
+| `20261223_212428_c583b1`, `212429_7e24b8` | The 12 stills, final | ok |
+| `20261223_212451_316d8b` | First try of the real-time runs | **Failed** after 28 s, before it recorded: the repackaging inside it met another build |
+| `20261224_020155_99a619` (both lanes) | The two real-time runs | ok, both passed at the first recording (`08` §4) |
+| CPU lane `20261224_011851_4ae982`, `015243_c1172d`, `022132_59e0ea`, `025811_6b0ea0` | Stills, film, upload video, gameplay video, upload kit, all checks | ok |
+
+### Render time
+
+2560×1440, 30 fps, 8 temporal samples per frame (`CFG_Final`). A shot's time is its own editor process, start-up and warm-up included.
+
+| Shot | Frames | Time | Per frame |
+|---|---|---|---|
+| S01 the hall | 210 | 377.1 s | 1.8 s |
+| S02 along the shelves | 180 | 250.8 s | 1.4 s |
+| S03 the stock pass | 210 | 454.6 s | 2.2 s |
+| S04 the GameplayLint pass | 255 | 574.7 s | 2.3 s |
+| S05 the cards light up | 195 | 316.1 s | 1.6 s |
+| S06 one finding | 180 | 262.5 s | 1.5 s |
+| S07 the ledger | 210 | 496.9 s | 2.4 s |
+| S08 from above | 180 | 401.9 s | 2.2 s |
+| **Total** | **1,620** | **3,134.6 s = 52.2 min** | 1.9 s |
+
+Every shot was rendered once. The machine was short of memory during part of this (other work ran on it), so the times are upper values, not a benchmark.
+
+### The stills (`CFG_Still`: 3840×2160, 16 spatial samples)
+
+Two jobs, 419.1 s and 327.7 s for the 12 stills with the start-ups. Each still is a 2-frame camera cut and the second frame is kept.
+
+**Looked at:** every still and every shot in the previews and again in the final render, with parts at 100 %; every annotated still, the before/after card and the four upload-kit images. **Fixed after the previews:** shadows too dark; lit objects flat; lamp shades teal; a line of light between wall and vault; volumetric fog that was never drawn, because the engine drops a height fog whose maximum opacity is 0; card names without their underscores; stills that lost their lights (a key of one still lay on the first frame of the next); a shelf shot too fast to read its cards; a caption over the card it talks about.
+
+### The videos (ffprobe; checked by eye)
+
+| File | Format | Length | Size | Checks |
+|---|---|---|---|---|
+| `GameplayLint_Cinematic_1440p.mp4` | 2560×1440, 30 fps, H.264 High, AAC | 65.5 s | 72.2 MB | Flash check: 0 flashes |
+| `GameplayLint_Gameplay_1080p60.mp4` | 1920×1080, 60 fps, H.264 High, AAC | 45.0 s | 62.2 MB | Flash check: 0 flashes. **0.27 % repeated frames, never two in a row** (limit: under 2 %, no run of 3) |
+| `GameplayLint_Fiverr.mp4` | 1920×1080, 30 fps, H.264 High, AAC | 65.5 s | 47.6 MB | Flash check: 0 flashes; under the kit's 50 MB and 70 s |
+
+- **Looked at:** 31 frames across the film, 16 across the gameplay video, all 8 pages of the PDF.
+- **A small flaw left in the gameplay video:** near the end, one long asset name (`BP_TickingParent…`) runs into the message beside it, on one line of the status panel.
+
+- **Upload kit:** `fiverr_kit.py check` prints `KIT OK`; title 42 characters, description 1,071.
+- **Not checked by a person:** the sound. The levels were set from measured loudness; nobody listened to the mix.
+
+### Tests and the bench package after the media work
+
+- **Automation tests** (job `20261224_031521_f826b1`, after the last change to the Showcase class): 8 `Result={Success}`, `TEST COMPLETE. EXIT CODE: 0`.
+- **Packaged smoke of the unchanged bench package** (same job, `Tools\smoke_game.bat packaged`): exit 0, no error and no fatal line, log closed normally.
+- **The bench package is untouched.** `Build\Windows` was fingerprinted (path, size and modification time of every file in one tree hash, plus the SHA-256 of its `.exe`, `.pak`, `.utoc` and `.ucas` files) before and after the media work: 60 files, the same hashes.
+
+### What this stage does not show
+
+- **No scan runs in the Showcase.** It replays recorded reports, and its pace is not a timing.
+- **The changed `Tools\package.bat` has not been run.** Running it would replace the bench package. Its new flag, `-MapsToCook`, is the one `package_showcase.bat` uses, and that worked.
+- No benchmark was run. SC4 and SC7 stay as listed above: not measured to the protocol.

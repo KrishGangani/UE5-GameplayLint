@@ -1,0 +1,111 @@
+{
+ "project": "GameplayLint",
+ "accent": "#E2B25C",
+ "out_dir": "../../Portfolio/Screenshots/Annotated",
+ "shots": [
+  {
+   "input": "../../Portfolio/Screenshots/Raw/01_hall.png",
+   "name": "01_problem_annotated",
+   "kicker": "The problem  ·  1,002 test assets",
+   "title": "Everything looks fine.",
+   "body": "Every object stands for one data asset. 200 of them have a defect that was seeded on purpose: a missing tag, a row that is gone, a bad curve, a wrong tick setup.",
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/03_stock.png",
+   "name": "02_stock_annotated",
+   "kicker": "Before  ·  Unreal's stock validation run",
+   "title": "It sees 28.",
+   "body": "Amber: a load warning about an unknown tag. The other 172 seeded defects are not flagged at all. N = 1,000 assets.",
+   "metrics": [
+    {
+     "value": "28 / 200",
+     "label": "seeded defects flagged"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/02_lint.png",
+   "name": "03_lint_annotated",
+   "kicker": "After  ·  GameplayLint, six rules",
+   "title": "It finds all 200.",
+   "body": "One colour for each kind of rule: tags, table rows, curves, update budget. One run on 1,000 test assets.",
+   "metrics": [
+    {
+     "value": "200 / 200",
+     "label": "seeded defects found"
+    },
+    {
+     "value": "0 / 802",
+     "label": "control assets flagged"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/05_finding.png",
+   "name": "04_finding_annotated",
+   "kicker": "A finding",
+   "title": "Which asset, which field, why.",
+   "body": "The card shows the tool's own report, word for word. The slowest rule needs 0.032 ms per asset (median, one run).",
+   "metrics": [
+    {
+     "value": "0.032 ms",
+     "label": "slowest rule, median"
+    },
+    {
+     "value": "0.062 ms",
+     "label": "worst p99"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/06_ledger.png",
+   "name": "05_dependents_annotated",
+   "kicker": "After a change",
+   "title": "The broken assets are its dependents.",
+   "body": "Tags and table rows were removed. Checking only the changed assets finds 1 new problem. With the assets that depend on them, all 914. One run each.",
+   "metrics": [
+    {
+     "value": "1 → 914",
+     "label": "of 914 new findings"
+    }
+   ],
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  },
+  {
+   "input": "../../Portfolio/Screenshots/Raw/08_high.png",
+   "name": "06_honest_annotated",
+   "kicker": "Honest limits",
+   "title": "Seeded defects, one project size.",
+   "body": "A full scan took about 1.33x the stock run's validation time (one run, target 1.10x). Incremental runs were complete, not faster. 500 and 5,000 assets were not measured.",
+   "position": "bottom-left",
+   "shade": [
+    0.6,
+    240
+   ]
+  }
+ ]
+}
